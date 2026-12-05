@@ -54,18 +54,33 @@
   // ---------------------------------------------------------------
   function hiringDrillRowHtml(r) {
     var slaBadge = r.sla === 'Within SLA' ? '<span class="badge b-good">Within SLA</span>' : '<span class="badge b-critical">Over SLA</span>';
-    var docPct = r.docs ? r.docs.percent : 0;
-    var docColor = docPct === 100 ? 'var(--good)' : (docPct >= 50 ? 'var(--warning)' : 'var(--critical)');
+    var nikDisplay = (r.hasNik === false || !r.nik) ? '<span class="badge b-warning">Empty</span>' : (r.nik || r.id || '—');
     return '<tr>' +
       '<td>' + slaBadge + '</td>' +
-      '<td>' + (r.id || '—') + '</td>' +
+      '<td class="mono">' + nikDisplay + '</td>' +
       '<td><div class="cell-name">' + (r.name || '—') + '</div></td>' +
       '<td>' + (r.companyName || '—') + '<div class="cell-sub">' + (r.companyCode || '') + '</div></td>' +
       '<td>' + (r.positionName || '—') + '</td>' +
       '<td class="mono">' + (r.effectiveDate || '—') + '</td>' +
       '<td>' + (r.actionType || 'Hiring') + '<div class="cell-sub">' + (r.reason || '') + '</div></td>' +
-      '<td><span style="font-weight:700;color:' + docColor + ';">' + docPct + '% (' + (r.docs ? r.docs.count : 0) + '/6)</span></td>' +
       '<td><span class="badge ' + (r.manageBy === 'SM' ? 'b-serious' : 'b-neutral') + '">' + (r.manageBy || '—') + '</span></td>' +
+    '</tr>';
+  }
+
+  function movementDrillRowHtml(r) {
+    var statusBadge = r.isCompleted ? '<span class="badge b-good">Completed</span>' : '<span class="badge b-warning">On Progress</span>';
+    var slaBadge = r.sla === 'Within SLA' ? '<span class="badge b-good">Within SLA</span>' :
+                  (r.sla === 'Over SLA' ? '<span class="badge b-critical">Over SLA</span>' : '<span class="badge b-neutral">On Progress</span>');
+    return '<tr>' +
+      '<td>' + statusBadge + '</td>' +
+      '<td class="mono">' + (r.id || '—') + '</td>' +
+      '<td><div class="cell-name">' + (r.name || '—') + '</div></td>' +
+      '<td>' + (r.action || '—') + '<div class="cell-sub">' + (r.movementCategory || '') + '</div></td>' +
+      '<td>' + (r.companyName || '—') + '</td>' +
+      '<td class="mono">' + (r.effectiveDate || '—') + '</td>' +
+      '<td class="mono">' + (r.sapActionDate || '—') + '</td>' +
+      '<td>' + slaBadge + '</td>' +
+      '<td><b>' + (r.smPic || '—') + '</b></td>' +
     '</tr>';
   }
 
@@ -92,7 +107,7 @@
     drillSubEl.textContent = records.length + ' records match this category';
     var headers = mode === 'completed' 
       ? COMPLETED_HEADERS 
-      : (mode === 'hiring' ? HIRING_HEADERS : (mode === 'separation' ? SEPARATION_HEADERS : ACTIVE_HEADERS));
+      : (mode === 'hiring' ? HIRING_HEADERS : (mode === 'movement' ? MOVEMENT_HEADERS : (mode === 'separation' ? SEPARATION_HEADERS : ACTIVE_HEADERS)));
     drillHead.innerHTML = '<tr>' + headers.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr>';
     
     if (!records.length) {
@@ -100,6 +115,8 @@
     } else {
       if (mode === 'hiring') {
         drillBody.innerHTML = records.slice(0, 200).map(hiringDrillRowHtml).join('');
+      } else if (mode === 'movement') {
+        drillBody.innerHTML = records.slice(0, 200).map(movementDrillRowHtml).join('');
       } else if (mode === 'separation') {
         drillBody.innerHTML = records.slice(0, 200).map(separationDrillRowHtml).join('');
       } else {
@@ -194,8 +211,8 @@
 
     kpiRow.innerHTML =
       kpiCard({ key: 'active', label: 'On Progress', value: active.length, sub: 'Contracts currently in evaluation process', icon: ICON.users, color: cssVar('--accent'), bg: cssVar('--accent-soft') }) +
-      kpiCard({ key: 'urgent', label: 'Urgent', value: urgent, sub: 'Under 8 days remaining', icon: ICON.alert, color: cssVar('--critical'), bg: cssVar('--critical-soft') }) +
-      kpiCard({ key: 'high', label: 'High', value: high, sub: '8&ndash;21 days remaining', icon: ICON.alert, color: cssVar('--serious'), bg: cssVar('--serious-soft') }) +
+      kpiCard({ key: 'urgent', label: 'Urgent', value: urgent, sub: 'Under 8d Probation &middot; Under 15d Contract', icon: ICON.alert, color: cssVar('--critical'), bg: cssVar('--critical-soft') }) +
+      kpiCard({ key: 'high', label: 'High', value: high, sub: '8&ndash;15d Probation &middot; 15&ndash;21d Contract', icon: ICON.alert, color: cssVar('--serious'), bg: cssVar('--serious-soft') }) +
       kpiCard({ key: 'slaLate', label: 'SLA Late', value: lateCount, sub: 'Out of ' + completedFiltered.length + ' completed cases', icon: ICON.clockAlert, color: cssVar('--serious'), bg: cssVar('--serious-soft') }) +
       kpiCard({ key: 'onTime', label: 'On-time Rate', value: onTimeRate + '%', sub: 'Completed within 0–20 SLA days', icon: ICON.check, color: cssVar('--good'), bg: cssVar('--good-soft') });
   }
@@ -251,17 +268,13 @@
   // ---------------------------------------------------------------
   var CHART_RENDERERS = {
     priority: function (activeRecords, completedRecords) {
-      ChartManager.renderReminderChart(activeRecords, openDrill);
-      ChartManager.renderTimelineChart(activeRecords, openDrill);
+      ChartManager.renderUrgentByCompanyChart(activeRecords, openDrill);
+      ChartManager.renderHighByCompanyChart(activeRecords, openDrill);
     },
     process: function (activeRecords, completedRecords) {
-      ChartManager.renderFunnelChart(activeRecords, openDrill);
+      ChartManager.renderPicStackedChart(activeRecords, completedRecords, openDrill);
       ChartManager.renderSlaChart(completedRecords, openDrill);
-      ChartManager.renderWesignChart(activeRecords, openDrill);
-    },
-    breakdown: function (activeRecords) {
-      ChartManager.renderPillarChart(activeRecords, openDrill);
-      ChartManager.renderPicChart(activeRecords, openDrill);
+      ChartManager.renderCompanyBacklogChart(activeRecords, openDrill);
     }
   };
 
@@ -326,44 +339,92 @@
     var brandTitle = document.getElementById('brandModuleTitle');
     var contractView = document.getElementById('module-view-contract');
     var hiringView = document.getElementById('module-view-hiring');
+    var movementView = document.getElementById('module-view-movement');
     var sepView = document.getElementById('module-view-separation');
+    var anomalyView = document.getElementById('module-view-anomaly');
     var tabButtons = document.getElementById('tabButtons');
+    var btnRefreshBq = document.getElementById('btnRefreshBq');
+
+    function hideAllModules() {
+      if (contractView) contractView.style.display = 'none';
+      if (hiringView) hiringView.style.display = 'none';
+      if (movementView) movementView.style.display = 'none';
+      if (sepView) sepView.style.display = 'none';
+      if (anomalyView) anomalyView.style.display = 'none';
+    }
+
+    function restoreDefaultSourceBadge() {
+      var st = DataManager.getState();
+      if (btnRefreshBq) btnRefreshBq.style.display = 'none';
+      if (!dataSourceBadge) return;
+      var isLive = st.source && st.source.indexOf('gsheet') !== -1;
+      var srcText = st.source === 'gsheet-proxy' ? 'GSheet Secured' : (st.source === 'gsheet' ? 'GSheet Live' : (st.source === 'cache' ? 'Local Cache' : 'Snapshot'));
+      dataSourceBadge.textContent = srcText;
+      dataSourceBadge.className = 'source-badge ' + (isLive ? 'live' : 'snapshot');
+    }
 
     document.querySelectorAll('.mod-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var mod = btn.getAttribute('data-module');
         document.querySelectorAll('.mod-btn').forEach(function (b) { b.classList.remove('active'); });
         btn.classList.add('active');
+        hideAllModules();
 
         if (mod === 'contract') {
-          if (brandTitle) brandTitle.textContent = 'Contract Evaluation Monitor';
+          if (brandTitle) brandTitle.textContent = 'Contract | Probation';
           if (tabButtons) tabButtons.style.display = 'flex';
           if (contractView) contractView.style.display = 'block';
-          if (hiringView) hiringView.style.display = 'none';
-          if (sepView) sepView.style.display = 'none';
+          restoreDefaultSourceBadge();
           renderAll();
         } else if (mod === 'hiring') {
-          if (brandTitle) brandTitle.textContent = 'Hiring Monitoring';
+          if (brandTitle) brandTitle.textContent = 'Hiring';
           if (tabButtons) tabButtons.style.display = 'none';
-          if (contractView) contractView.style.display = 'none';
-          if (sepView) sepView.style.display = 'none';
           if (hiringView) hiringView.style.display = 'block';
+          restoreDefaultSourceBadge();
 
           setTimeout(function () {
             if (window.HiringApp && typeof window.HiringApp.init === 'function') {
               window.HiringApp.init();
             }
           }, 50);
-        } else if (mod === 'separation') {
-          if (brandTitle) brandTitle.textContent = 'Separation Monitor';
+        } else if (mod === 'movement') {
+          if (brandTitle) brandTitle.textContent = 'Movement';
           if (tabButtons) tabButtons.style.display = 'none';
-          if (contractView) contractView.style.display = 'none';
-          if (hiringView) hiringView.style.display = 'none';
+          if (movementView) movementView.style.display = 'block';
+          restoreDefaultSourceBadge();
+
+          setTimeout(function () {
+            if (window.MovementApp && typeof window.MovementApp.init === 'function') {
+              window.MovementApp.init();
+            }
+          }, 50);
+        } else if (mod === 'separation') {
+          if (brandTitle) brandTitle.textContent = 'Separation';
+          if (tabButtons) tabButtons.style.display = 'none';
           if (sepView) sepView.style.display = 'block';
+          restoreDefaultSourceBadge();
 
           setTimeout(function () {
             if (window.SeparationApp && typeof window.SeparationApp.init === 'function') {
               window.SeparationApp.init();
+            }
+          }, 50);
+        } else if (mod === 'anomaly') {
+          if (brandTitle) brandTitle.textContent = 'Anomaly Detector';
+          if (tabButtons) tabButtons.style.display = 'none';
+          if (anomalyView) anomalyView.style.display = 'block';
+
+          if (dataSourceBadge) {
+            dataSourceBadge.textContent = 'Big Query';
+            dataSourceBadge.className = 'source-badge live';
+          }
+          if (btnRefreshBq) {
+            btnRefreshBq.style.display = 'inline-flex';
+          }
+
+          setTimeout(function () {
+            if (window.AnomalyApp && typeof window.AnomalyApp.init === 'function') {
+              window.AnomalyApp.init();
             }
           }, 50);
         }

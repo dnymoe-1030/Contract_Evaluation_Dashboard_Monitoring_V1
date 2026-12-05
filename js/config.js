@@ -34,19 +34,19 @@ var PRIORITY_BADGE_CLASS = {
   LOW: 'b-good' 
 };
 
-// SLA Configuration
-var SLA_ORDER = ['Late', '21 Up', '7 - 20', '0 - 7'];
+// SLA Configuration (Order: Late > 0-7 > 7-20 > 21+ with Pastel Palette)
+var SLA_ORDER = ['Late', '0 - 7', '7 - 20', '21 Up'];
 var SLA_COLOR_VAR = { 
-  'Late': '--critical', 
-  '21 Up': '--serious', 
-  '7 - 20': '--warning', 
-  '0 - 7': '--good' 
+  'Late': '--pastel-late', 
+  '0 - 7': '--pastel-good-light', 
+  '7 - 20': '--pastel-good-dark', 
+  '21 Up': '--pastel-blue' 
 };
 var SLA_LABEL = { 
   'Late': 'Late', 
-  '21 Up': '21+ days', 
+  '0 - 7': '0–7 days', 
   '7 - 20': '7–20 days', 
-  '0 - 7': '0–7 days' 
+  '21 Up': '21+ days' 
 };
 var SLA_BADGE_CLASS = { 
   'Late': 'b-critical', 
@@ -58,8 +58,9 @@ var SLA_BADGE_CLASS = {
 // Modal Table Headers
 var ACTIVE_HEADERS = ['Priority', 'Employee Name', 'Pillar / Company', 'Days Remaining', 'End of Contract', 'Process Stage', 'SM Reminders', 'SM PIC'];
 var COMPLETED_HEADERS = ['Status', 'Employee Name', 'Pillar / Company', 'End of Contract', 'SLA', 'Process Stage', 'SM PIC'];
-var HIRING_HEADERS = ['Status SLA', 'NIK', 'Employee Name', 'Company / Entity', 'Position', 'Effective Date', 'Action & Reason', 'Document Checklist', 'Manage By'];
+var HIRING_HEADERS = ['Status SLA', 'NIK', 'Employee Name', 'Company / Entity', 'Position', 'Effective Date', 'Action & Reason', 'Manage By'];
 var SEPARATION_HEADERS = ['Priority', 'Personnel No', 'Employee Name', 'Company / Entity', 'Last Working Date', 'Deadline', 'Offboarding Status', 'Exit Clearance', 'Document Status', 'SM PIC'];
+var MOVEMENT_HEADERS = ['Status', 'NIK', 'Employee Name', 'Action & Category', 'Company (After)', 'Effective Date', 'SAP Action Date', 'SLA', 'SM PIC'];
 
 // Utility Helpers
 function cssVar(name) {
@@ -75,10 +76,18 @@ function hexToRgba(hex, alpha) {
   return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
 }
 
-function priorityForDays(days) {
-  if (days < 8) return 'URGENT';
-  if (days < 22) return 'HIGH';
-  if (days < 46) return 'MEDIUM';
+function priorityForDays(days, contractType) {
+  if (days === null || days === undefined) return null;
+  var isProb = String(contractType || '').toLowerCase().indexOf('probation') !== -1;
+  if (isProb) {
+    if (days < 8) return 'URGENT';
+    if (days <= 15) return 'HIGH';
+    if (days <= 30) return 'MEDIUM';
+    return 'LOW';
+  }
+  if (days < 15) return 'URGENT';
+  if (days <= 21) return 'HIGH';
+  if (days <= 35) return 'MEDIUM';
   return 'LOW';
 }
 

@@ -1,4 +1,4 @@
-# ============================================================
+﻿# ============================================================
 # SM Dashboard Bundler — Buat 1 file HTML standalone offline
 # Jalankan dari folder: 07_SM Dashboard 2026 Contract Eval
 # Output: SM_Dashboard_Standalone.html
@@ -48,11 +48,13 @@ $cssContent     = ReadFile "css\dashboard.css"
 $snapshotJson   = ReadFile "data\snapshot.json"
 $snapshotHiring = ReadFile "data\snapshot_hiring.json"
 $snapshotSep    = ReadFile "data\snapshot_separation.json"
+$snapshotMov    = if (Test-Path (Join-Path $baseDir "data\snapshot_movement.json")) { ReadFile "data\snapshot_movement.json" } else { "{}" }
 $jsConfig       = ReadFile "js\config.js"
 $jsDataManager  = ReadFile "js\data-manager.js"
 $jsFilter       = ReadFile "js\filter.js"
 $jsCharts       = ReadFile "js\charts.js"
 $jsHiringSep    = ReadFile "js\hiring-separation.js"
+$jsAnomaly      = ReadFile "js\anomaly-cockpit.js"
 $jsApp          = ReadFile "js\app.js"
 $indexHtml      = ReadFile "index.html"
 
@@ -80,12 +82,17 @@ $snapshotHiring
 <script id="raw-data-separation" type="application/json">
 $snapshotSep
 </script>
+<script id="raw-data-movement" type="application/json">
+$snapshotMov
+</script>
 <script>
 try {
   var rawH = document.getElementById('raw-data-hiring');
   if (rawH && rawH.textContent.trim()) window.SNAPSHOT_HIRING = JSON.parse(rawH.textContent);
   var rawS = document.getElementById('raw-data-separation');
   if (rawS && rawS.textContent.trim()) window.SNAPSHOT_SEPARATION = JSON.parse(rawS.textContent);
+  var rawM = document.getElementById('raw-data-movement');
+  if (rawM && rawM.textContent.trim()) window.SNAPSHOT_MOVEMENT = JSON.parse(rawM.textContent);
 } catch(e) { console.warn('Could not parse embedded snapshots:', e); }
 
 // --- js/config.js ---
@@ -102,6 +109,9 @@ $jsCharts
 
 // --- js/hiring-separation.js ---
 $jsHiringSep
+
+// --- js/anomaly-cockpit.js ---
+$jsAnomaly
 
 // --- js/app.js ---
 $jsApp

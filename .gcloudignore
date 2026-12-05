@@ -1,0 +1,6 @@
+.git
+.gitignore
+node_modules/
+*.ps1
+*.md
+dashboard_original_backup.html

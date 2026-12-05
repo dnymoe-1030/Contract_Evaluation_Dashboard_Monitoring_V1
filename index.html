@@ -6,7 +6,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Contract Evaluation Monitor - Service Management</title>
+  <title>Employee Activity Monitoring - Service Management</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -22,7 +22,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 4.5 6v5.6C4.5 16.3 7.7 20 12 21.5c4.3-1.5 7.5-5.2 7.5-9.9V6L12 3.2Z"/><path d="M9 12.2l2.1 2.1 4-4.3"/></svg>
       </div>
       <div class="brand-text">
-        <h1 id="brandModuleTitle">Contract Evaluation Monitor</h1>
+        <h1>Employee Activity Monitoring</h1>
         <p>Service Management &middot; BAU Monitoring Suite</p>
       </div>
     </div>
@@ -31,36 +31,80 @@
       <span class="live-dot"></span>
       <span>Data as of <b id="asOfLabel">-</b></span>
       <span id="dataSourceBadge" class="source-badge snapshot">Snapshot</span>
+      <button type="button" id="btnRefreshBq" class="btn-refresh-bq" style="display:none;" title="Tarik ulang data terbaru langsung dari BigQuery">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        <span id="btnRefreshBqLabel">Refresh BQ</span>
+      </button>
     </div>
   </div>
 
-  <!-- LEVEL 1: Top-Level Module Navigation -->
-  <div class="module-nav" id="moduleNav">
-    <button class="mod-btn active" data-module="contract" id="modContract">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-      Contract Evaluation Monitor
-    </button>
-    <button class="mod-btn" data-module="hiring" id="modHiring">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-      Hiring Monitoring
-    </button>
-    <button class="mod-btn" data-module="separation" id="modSeparation">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-      Separation Monitor
-    </button>
+  <!-- LEVEL 1: Monitoring Modules Stepper -->
+  <div class="module-nav-wrap">
+    <div class="module-nav-label">Monitoring Modules</div>
+    <div class="module-nav" id="moduleNav">
+      <button class="mod-btn" data-module="hiring" id="modHiring">
+        <span class="mod-btn-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        </span>
+        <span class="mod-btn-meta">
+          <span class="mod-btn-title">Hiring</span>
+          <span class="mod-btn-sub">Recruitment &amp; onboarding</span>
+        </span>
+      </button>
+      <span class="mod-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+      <button class="mod-btn" data-module="movement" id="modMovement">
+        <span class="mod-btn-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        </span>
+        <span class="mod-btn-meta">
+          <span class="mod-btn-title">Movement</span>
+          <span class="mod-btn-sub">Transfers &amp; rotations</span>
+        </span>
+      </button>
+      <span class="mod-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+      <button class="mod-btn active" data-module="contract" id="modContract">
+        <span class="mod-btn-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </span>
+        <span class="mod-btn-meta">
+          <span class="mod-btn-title">Contract | Probation</span>
+          <span class="mod-btn-sub">Contract &amp; probation evaluation</span>
+        </span>
+      </button>
+      <span class="mod-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+      <button class="mod-btn" data-module="separation" id="modSeparation">
+        <span class="mod-btn-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </span>
+        <span class="mod-btn-meta">
+          <span class="mod-btn-title">Separation</span>
+          <span class="mod-btn-sub">Resignations &amp; exits</span>
+        </span>
+      </button>
+      <span class="mod-divider" aria-hidden="true"></span>
+      <button class="mod-btn" data-module="anomaly" id="modAnomaly">
+        <span class="mod-btn-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </span>
+        <span class="mod-btn-meta">
+          <span class="mod-btn-title">Anomaly Detector <span class="mod-tag-bq">BQ</span></span>
+          <span class="mod-btn-sub">Data quality cockpit</span>
+        </span>
+      </button>
+    </div>
   </div>
 
-  <!-- LEVEL 2: Sub-Tabs for Contract Evaluation Module -->
-  <div class="tabs" id="tabButtons">
-    <button class="tab-btn active" data-tab="priority">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 2.5 20h19L12 3.5Z"/><path d="M12 9.5v4.2"/><circle cx="12" cy="17" r="0.9" fill="currentColor" stroke="none"/></svg> Priority &amp; Reminders
-    </button>
-    <button class="tab-btn" data-tab="process">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 7.3V18l-4 2v-7.7L4 5Z"/></svg> Process &amp; SLA
-    </button>
-    <button class="tab-btn" data-tab="breakdown">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 4 8l8 4.5 8-4.5-8-4.5Z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16l8 4.5 8-4.5"/></svg> Team Breakdown
-    </button>
+  <!-- LEVEL 2: Active Module Title & Sub-Tabs -->
+  <div class="activity-bar">
+    <h2 class="activity-title" id="brandModuleTitle">Contract | Probation</h2>
+    <div class="tabs" id="tabButtons">
+      <button class="tab-btn active" data-tab="priority">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 2.5 20h19L12 3.5Z"/><path d="M12 9.5v4.2"/><circle cx="12" cy="17" r="0.9" fill="currentColor" stroke="none"/></svg> Priority &amp; Reminders
+      </button>
+      <button class="tab-btn" data-tab="process">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 7.3V18l-4 2v-7.7L4 5Z"/></svg> Process &amp; SLA
+      </button>
+    </div>
   </div>
 </div>
 
@@ -112,16 +156,14 @@
 
     <div class="section grid-2">
       <div class="card">
-        <div class="card-head"><div class="card-title">Reminder Compliance by Priority</div></div>
-        <div class="card-note hint">Number of On Progress cases by how many reminders SM has sent <span class="hint-tag">Click chart for details</span></div>
-        <div class="chart-box" style="height:260px;"><canvas id="chartReminder"></canvas></div>
-        <div class="legend-row" id="legendReminder"></div>
+        <div class="card-head"><div class="card-title">Urgent Cases by Company</div></div>
+        <div class="card-note hint">Distribution of Urgent On Progress cases grouped by Company <span class="hint-tag">Click chart for details</span></div>
+        <div class="chart-box" style="height:280px;"><canvas id="chartUrgentCompany"></canvas></div>
       </div>
       <div class="card">
-        <div class="card-head"><div class="card-title">Contract Due Date Timeline</div></div>
-        <div class="card-note hint">Distribution of On Progress contracts by upcoming week <span class="hint-tag">Click chart for details</span></div>
-        <div class="chart-box" style="height:260px;"><canvas id="chartTimeline"></canvas></div>
-        <div class="legend-row" id="legendTimeline"></div>
+        <div class="card-head"><div class="card-title">High Priority Cases by Company</div></div>
+        <div class="card-note hint">Distribution of High priority On Progress cases grouped by Company <span class="hint-tag">Click chart for details</span></div>
+        <div class="chart-box" style="height:280px;"><canvas id="chartHighCompany"></canvas></div>
       </div>
     </div>
 
@@ -152,42 +194,27 @@
     </div>
   </div>
 
-  <!-- ================= TAB 2: PROCESS ================= -->
+  <!-- ================= TAB 2: PROCESS & SLA ================= -->
   <div class="tabpanel" id="tab-process">
     <div class="section grid-2">
       <div class="card">
-        <div class="card-head"><div class="card-title">Evaluation Process Stage (Remarks column)</div></div>
-        <div class="card-note hint">Distribution of On Progress cases by current stage <span class="hint-tag">Click chart for details</span></div>
-        <div class="chart-box" style="height:300px;"><canvas id="chartFunnel"></canvas></div>
+        <div class="card-head"><div class="card-title">Workload by SM PIC (Done &amp; On Progress)</div></div>
+        <div class="card-note hint">Stacked Completed &amp; On Progress cases handled by each SM PIC <span class="hint-tag">Click chart for details</span></div>
+        <div class="chart-box" style="height:300px;"><canvas id="chartPicStacked"></canvas></div>
+        <div class="legend-row" id="legendPicStacked"></div>
       </div>
       <div class="card">
         <div class="card-head"><div class="card-title">Completion SLA Performance</div></div>
-        <div class="card-note hint">Completed cases &middot; days from End of Contract to SAP Action <span class="hint-tag">Click chart for details</span></div>
+        <div class="card-note hint">Completed cases &middot; Late &rarr; 0–7 &rarr; 7–20 &rarr; 21+ days before End of Contract <span class="hint-tag">Click chart for details</span></div>
         <div class="chart-box" style="height:300px;"><canvas id="chartSla"></canvas></div>
       </div>
     </div>
     <div class="section">
       <div class="card">
-        <div class="card-head"><div class="card-title">WeSign Document Status</div></div>
-        <div class="card-note hint">On Progress cases by digital signature status <span class="hint-tag">Click chart for details</span></div>
-        <div class="chart-box" style="height:220px;"><canvas id="chartWesign"></canvas></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= TAB 3: BREAKDOWN ================= -->
-  <div class="tabpanel" id="tab-breakdown">
-    <div class="section grid-2">
-      <div class="card">
-        <div class="card-head"><div class="card-title">On Progress Backlog by Pillar</div></div>
-        <div class="card-note hint">Stacked by priority level <span class="hint-tag">Click chart for details</span></div>
-        <div class="chart-box" style="height:300px;"><canvas id="chartPillar"></canvas></div>
-        <div class="legend-row" id="legendPillar"></div>
-      </div>
-      <div class="card">
-        <div class="card-head"><div class="card-title">Backlog by SM PIC</div></div>
-        <div class="card-note hint">Number of On Progress cases handled by each Service Management PIC <span class="hint-tag">Click chart for details</span></div>
-        <div class="chart-box" style="height:300px;"><canvas id="chartPic"></canvas></div>
+        <div class="card-head"><div class="card-title">On Progress Backlog by Company</div></div>
+        <div class="card-note hint">Grouped by Company &middot; stacked by priority level <span class="hint-tag">Click chart for details</span></div>
+        <div class="chart-box" id="boxCompanyBacklog" style="height:360px;"><canvas id="chartCompanyBacklog"></canvas></div>
+        <div class="legend-row" id="legendCompanyBacklog"></div>
       </div>
     </div>
   </div>
@@ -247,22 +274,22 @@
       <div class="chart-box" style="height:260px;"><canvas id="chartHiringMonth"></canvas></div>
     </div>
     <div class="card">
-      <div class="card-head"><div class="card-title">SLA Performance by Entity</div></div>
-      <div class="card-note">Fulfillment of requests (Within SLA vs Over SLA)</div>
-      <div class="chart-box" style="height:260px;"><canvas id="chartHiringSla"></canvas></div>
+      <div class="card-head"><div class="card-title">Top 10 Hiring Volume by Company</div></div>
+      <div class="card-note">Top 10 entities with highest hiring volume</div>
+      <div class="chart-box" style="height:260px;"><canvas id="chartHiringTopCompany"></canvas></div>
     </div>
   </div>
 
   <div class="section grid-2">
     <div class="card">
-      <div class="card-head"><div class="card-title">Reason for Action &amp; Source</div></div>
-      <div class="card-note">Organization Need vs Replacement vs Rehire</div>
-      <div class="chart-box" style="height:260px;"><canvas id="chartHiringReason"></canvas></div>
+      <div class="card-head"><div class="card-title">Uncompleted Hiring by Company</div></div>
+      <div class="card-note">Managed by SM cases with empty NIK grouped by Company</div>
+      <div class="chart-box" style="height:260px;"><canvas id="chartHiringUncompleted"></canvas></div>
     </div>
     <div class="card">
-      <div class="card-head"><div class="card-title">Document Onboarding Checklist Compliance</div></div>
-      <div class="card-note">Overall completeness of 6 mandatory employee records</div>
-      <div class="chart-box" style="height:260px;"><canvas id="chartHiringDocs"></canvas></div>
+      <div class="card-head"><div class="card-title">Reason for Action</div></div>
+      <div class="card-note">Organization Need vs Replacement vs Rehire</div>
+      <div class="chart-box" style="height:260px;"><canvas id="chartHiringReason"></canvas></div>
     </div>
   </div>
 
@@ -339,27 +366,27 @@
   <!-- Separation Sections & Charts -->
   <div class="section grid-2">
     <div class="card">
-      <div class="card-head"><div class="card-title">Offboarding Status Funnel</div></div>
-      <div class="card-note">Progress tahapan proses pemutusan hubungan kerja</div>
-      <div class="chart-box" style="height:260px;"><canvas id="chartSepStatus"></canvas></div>
-    </div>
-    <div class="card">
-      <div class="card-head"><div class="card-title">Exit Clearance &amp; Document Delivery</div></div>
-      <div class="card-note">Penyelesaian serah terima aset &amp; pengiriman paklaring</div>
-      <div class="chart-box" style="height:260px;"><canvas id="chartSepClearance"></canvas></div>
-    </div>
-  </div>
-
-  <div class="section grid-2">
-    <div class="card">
       <div class="card-head"><div class="card-title">Separation Volume by Month</div></div>
       <div class="card-note">Tren karyawan offboarding per periode bulan</div>
       <div class="chart-box" style="height:260px;"><canvas id="chartSepMonth"></canvas></div>
     </div>
     <div class="card">
-      <div class="card-head"><div class="card-title">Workload by SM PIC</div></div>
-      <div class="card-note">Kasus ditangani per personil Service Management</div>
-      <div class="chart-box" style="height:260px;"><canvas id="chartSepPic"></canvas></div>
+      <div class="card-head"><div class="card-title">Top 10 Separation Volume by Company</div></div>
+      <div class="card-note">Top 10 perusahaan dengan volume offboarding tertinggi</div>
+      <div class="chart-box" style="height:260px;"><canvas id="chartSepTopCompany"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section grid-2">
+    <div class="card">
+      <div class="card-head"><div class="card-title">Uncompleted Separation by Company</div></div>
+      <div class="card-note">Kasus Managed by SM dengan status dokumen belum Sent</div>
+      <div class="chart-box" style="height:260px;"><canvas id="chartSepUncompleted"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">Offboarding Status Funnel</div></div>
+      <div class="card-note">Progress tahapan proses pemutusan hubungan kerja</div>
+      <div class="chart-box" style="height:260px;"><canvas id="chartSepStatus"></canvas></div>
     </div>
   </div>
 
@@ -392,6 +419,272 @@
   </div>
 </div>
 
+<!-- ================= MODULE: MOVEMENT ================= -->
+<div class="wrap" id="module-view-movement" style="display:none;">
+  <div class="filterbar" id="movementFilterbar">
+    <span class="fi-label">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 7.3V18l-4 2v-7.7L4 5Z"/></svg> Filter
+    </span>
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg>
+      <input type="text" id="mSearch" placeholder="Search name, NIK, or company...">
+    </div>
+    <div class="datepicker-group" title="Filter by Effective Date Range">
+      <span class="datepicker-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Effective Date:
+      </span>
+      <div class="datepicker-col">
+        <label for="mDateFrom" class="datepicker-label">From</label>
+        <input type="date" id="mDateFrom" aria-label="Movement Effective Date From">
+      </div>
+      <span class="datepicker-sep">&ndash;</span>
+      <div class="datepicker-col">
+        <label for="mDateTo" class="datepicker-label">To</label>
+        <input type="date" id="mDateTo" aria-label="Movement Effective Date To">
+      </div>
+    </div>
+    <select id="mMonth"><option value="">All Months</option></select>
+    <select id="mCompany"><option value="">All Companies</option></select>
+    <select id="mAction"><option value="">All Actions</option></select>
+    <select id="mCategory"><option value="">All Categories</option></select>
+    <select id="mPic"><option value="">All SM PIC</option></select>
+    <div class="filterbar-right">
+      <span class="filter-stats" id="movementStats">Loading movement data...</span>
+      <button class="chip-reset" id="mReset" title="Reset all filters">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg> Reset
+      </button>
+    </div>
+  </div>
+
+  <!-- Movement KPI Cards (6 Tiles) -->
+  <div class="kpi-row" id="movementKpiRow"></div>
+
+  <!-- Movement Charts -->
+  <div class="section grid-2">
+    <div class="card">
+      <div class="card-head"><div class="card-title">Movement Volume by Month</div></div>
+      <div class="card-note">Monthly employee transfer, rotation &amp; promotion trend</div>
+      <div class="chart-box" style="height:260px;"><canvas id="chartMovMonth"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">Top 10 Movement Volume by Company</div></div>
+      <div class="card-note">Top 10 companies with highest movement volume</div>
+      <div class="chart-box" style="height:260px;"><canvas id="chartMovTopCompany"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section grid-2">
+    <div class="card">
+      <div class="card-head"><div class="card-title">Uncompleted Movement by Company</div></div>
+      <div class="card-note">Movement cases with empty SAP Action Date grouped by Company</div>
+      <div class="chart-box" style="height:260px;"><canvas id="chartMovUncompleted"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">Movement by Category</div></div>
+      <div class="card-note">Distribution across Movement Category</div>
+      <div class="chart-box" style="height:260px;"><canvas id="chartMovCategory"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Movement Master Table -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg> Employee Movement Master List
+      </div>
+      <div class="section-desc">Daftar rotasi, mutasi, dan promosi karyawan beserta status SAP Action &amp; SLA</div>
+    </div>
+    <div class="table-scroll">
+      <table id="movementTable">
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>NIK &amp; Employee Name</th>
+            <th>Action &amp; Category</th>
+            <th>Company (After)</th>
+            <th>Effective Date</th>
+            <th>SAP Action Date</th>
+            <th>SLA</th>
+            <th>SM PIC</th>
+          </tr>
+        </thead>
+        <tbody id="movementBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODULE 4: ANOMALY DETECTOR COCKPIT ================= -->
+<div class="wrap" id="module-view-anomaly" style="display:none;">
+
+  <!-- Anomaly Filterbar -->
+  <div class="filterbar" id="anomalyFilterbar">
+    <span class="fi-label">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 7.3V18l-4 2v-7.7L4 5Z"/></svg> Filter
+    </span>
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg>
+      <input type="text" id="aSearch" placeholder="Cari kategori, rule, NIK, atau nama PT...">
+    </div>
+    <select id="aPeriod" title="Pilih Periode Snapshot">
+      <option value="2026-11">Periode: Nov 2026 vs Okt 2026</option>
+      <option value="2026-10">Periode: Okt 2026 vs Sep 2026</option>
+      <option value="2026-09">Periode: Sep 2026 vs Agu 2026</option>
+    </select>
+    <select id="aRuleScope" title="Cakupan Aturan Anomali">
+      <option value="all">Semua 28 Aturan (24 Utama + 4 Tambahan)</option>
+      <option value="baseline26">24 Aturan Utama</option>
+      <option value="new4">4 Aturan Tambahan Baru</option>
+    </select>
+    <select id="aDataSource" title="Filter Sumber Data (Treatment Perbaikan)">
+      <option value="">Semua Sumber Data (SAP &amp; Non-SAP)</option>
+      <option value="SAP">Data SAP (Treatment Tim SM)</option>
+      <option value="NON_SAP">Data Non-SAP / BU Manual (Treatment HR BU)</option>
+    </select>
+    <select id="aCategory">
+      <option value="">Semua Kategori (A01–A06)</option>
+      <option value="A01">A01 — Kontrak</option>
+      <option value="A02">A02 — Tanggal</option>
+      <option value="A03">A03 — Usia</option>
+      <option value="A04">A04 — Duplikat</option>
+      <option value="A05">A05 — Struktur</option>
+      <option value="A06">A06 — Field Kosong</option>
+    </select>
+    <select id="aMomStatus" title="Status Perbaikan Bulanan">
+      <option value="active">Status: Belum Diperbaiki (Aktif)</option>
+      <option value="new">Temuan Baru Bulan Ini</option>
+      <option value="resolved">Sudah Diperbaiki Bulan Ini ✓</option>
+      <option value="all">Semua Status</option>
+    </select>
+    <select id="aSmPic" title="Filter berdasarkan PIC Service Management">
+      <option value="">Semua PIC SM</option>
+      <option value="Bunga">PIC SM: Bunga</option>
+      <option value="Era">PIC SM: Era</option>
+      <option value="Via">PIC SM: Via</option>
+      <option value="Hilda">PIC SM: Hilda</option>
+    </select>
+    <select id="aPillar">
+      <option value="">Semua Pillar</option>
+      <option value="Resources">Resources</option>
+      <option value="Financial Services">Financial Services</option>
+      <option value="Material Science">Material Science</option>
+      <option value="Investment & Portfolios">Investment &amp; Portfolios</option>
+    </select>
+    <div class="filterbar-right">
+      <span class="filter-stats" id="anomalyStats">Memuat data...</span>
+      <button class="btn-excel" id="btnExportFilteredExcel" title="Download Excel sesuai kategori/filter aktif">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span id="btnExportLabel">Download Excel (Semua)</span>
+      </button>
+      <button class="chip-reset" id="aReset" title="Reset semua filter">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg> Reset
+      </button>
+    </div>
+  </div>
+
+  <!-- Data Source Treatment Cards (SAP vs Non-SAP / BU Manual) -->
+  <div class="source-kpi-grid" id="anomalySourceRow"></div>
+
+  <!-- 6 Category Cards (A01 - A06) Clean Look at the Top -->
+  <div class="cat-kpi-grid" id="anomalyKpiRow"></div>
+
+  <!-- Clean Look Charts Row (Clickable to Filter & View Detail) -->
+  <div class="section grid-2">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Ringkasan Anomali per Kategori (A01 &ndash; A06)</div>
+      </div>
+      <div class="card-note hint">
+        <span>Jumlah NIK unik yang terdeteksi pada masing-masing kategori</span>
+        <span class="hint-tag">Klik grafik untuk lihat detail &amp; unduh Excel</span>
+      </div>
+      <div class="chart-box" style="height:260px;"><canvas id="chartAnomalyCat"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Perbandingan Bulanan (Anomali Aktif vs Sudah Diperbaiki)</div>
+      </div>
+      <div class="card-note hint">
+        <span>Progres penurunan temuan anomali dari bulan ke bulan</span>
+        <span class="hint-tag">Klik grafik untuk lihat data yang sudah diperbaiki</span>
+      </div>
+      <div class="chart-box" style="height:260px;"><canvas id="chartAnomalyMom"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Detail Item per Kategori (A01 - A06) -->
+  <div class="section" id="anomalyRulesSection">
+    <div class="section-head">
+      <div class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span id="anomalyRulesTitle">Rincian Item Anomali per Kategori (A01 &ndash; A06)</span>
+      </div>
+      <div class="section-desc">Klik salah satu baris item untuk menampilkan daftar karyawan terkait di tabel bawah</div>
+    </div>
+    <div class="rule-cat-grid" id="anomalyCatGrid"></div>
+  </div>
+
+  <!-- Employee-Level Detail Table -->
+  <div class="section" id="anomalyActionSection">
+    <div class="section-head">
+      <div>
+        <div class="section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.3" cy="6.5" r="1" fill="currentColor" stroke="none"/><circle cx="4.3" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4.3" cy="17.5" r="1" fill="currentColor" stroke="none"/></svg>
+          <span id="anomalyDetailHeading">Detail Data Karyawan Terdampak</span>
+        </div>
+        <div class="section-desc" id="anomalyTableCount" style="margin-top:2px;">Daftar karyawan yang perlu ditindaklanjuti oleh tim SM</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div class="page-size-picker">
+          <label for="aPageSize">Tampilkan per halaman:</label>
+          <select id="aPageSize">
+            <option value="10">10 baris</option>
+            <option value="100" selected>100 baris</option>
+            <option value="1000">1.000 baris</option>
+            <option value="all">Semua (All)</option>
+          </select>
+        </div>
+        <button class="btn-excel" id="btnExportTableExcel" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span id="btnExportTableLabel">Download Excel Detail Ini</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Selection Banner (muncul saat kategori atau rule dipilih) -->
+    <div id="activeRuleBanner" class="active-rule-banner" style="display:none;"></div>
+
+    <!-- Top Pagination Bar -->
+    <div id="anomalyPaginationTop" class="table-pagination" style="display:none;"></div>
+
+    <div class="table-scroll">
+      <table id="anomalyTable">
+        <thead>
+          <tr>
+            <th>Prioritas &amp; Status</th>
+            <th>Kategori &amp; Jenis Anomali</th>
+            <th>NIK &amp; Nama Karyawan</th>
+            <th>Perusahaan &amp; Pillar</th>
+            <th>Kondisi Data Saat Ini</th>
+            <th>Seharusnya (Standar)</th>
+            <th>PIC SM</th>
+          </tr>
+        </thead>
+        <tbody id="anomalyBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Bottom Pagination Bar -->
+    <div id="anomalyPaginationBottom" class="table-pagination" style="display:none;"></div>
+  </div>
+
+  <div class="footnote">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="8.2" r="0.9" fill="currentColor" stroke="none"/></svg>
+    <span><b>Tips Penggunaan:</b> Klik salah satu <b>Card Kategori (A01&ndash;A06)</b> atau <b>Batang Grafik</b> di atas untuk langsung melihat detail data pada kategori tersebut. Gunakan tombol <b>Download Excel</b> pada masing-masing kategori untuk mengunduh kertas kerja perbaikan data tim SM.</span>
+  </div>
+</div>
+
 <!-- Modal Drilldown -->
 <div class="modal-overlay" id="drillModal" hidden>
   <div class="modal-panel">
@@ -415,12 +708,73 @@
   </div>
 </div>
 
+<!-- Modal Breakdown Perusahaan & Pilar (Sumber Data Anomaly) -->
+<div class="modal-overlay" id="sourceBreakdownModal" hidden>
+  <div class="modal-panel source-modal-panel">
+    <div class="modal-head">
+      <div style="min-width:0;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+          <span class="source-kpi-badge" id="sourceModalBadge">ALL SOURCES</span>
+          <span class="source-applied-pill">Filter otomatis diterapkan ke tabel di bawah</span>
+        </div>
+        <div class="modal-title" id="sourceModalTitle">Detail Perusahaan &amp; Pilar</div>
+        <div class="modal-sub" id="sourceModalSub">-</div>
+      </div>
+      <button class="modal-close" id="sourceModalClose" aria-label="Tutup" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" style="padding:16px 18px 20px;">
+      <div class="source-modal-sec-title">
+        <span>Sebaran per Pilar</span>
+        <span class="source-modal-hint">Klik salah satu pilar untuk filter langsung ke tabel</span>
+      </div>
+      <div class="pillar-summary-grid" id="sourceModalPillarGrid"></div>
+
+      <div class="source-modal-toolbar">
+        <div class="source-modal-sec-title" style="margin:0;">
+          <span>Daftar Perusahaan / Entitas (<span id="sourceModalCompCount">0</span> PT)</span>
+          <span class="source-modal-hint">Klik baris perusahaan untuk memfilter tabel detail karyawan</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="search-box" style="min-width:220px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg>
+            <input type="text" id="sourceModalSearch" placeholder="Cari nama PT, pilar, atau PIC SM...">
+          </div>
+          <button type="button" class="btn-excel" id="btnSourceModalExcel">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span id="btnSourceModalExcelLabel">Download Excel</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="table-scroll" style="max-height:360px;overflow:auto;">
+        <table class="source-modal-table" style="min-width:680px;">
+          <thead>
+            <tr>
+              <th style="width:46px;text-align:center;">No</th>
+              <th>Perusahaan / Entitas</th>
+              <th>Pillar</th>
+              <th>Sumber</th>
+              <th>PIC SM</th>
+              <th style="text-align:right;">NIK Unik</th>
+              <th style="text-align:right;min-width:145px;">Temuan Anomali</th>
+            </tr>
+          </thead>
+          <tbody id="sourceModalCompBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Scripts -->
 <script src="js/config.js"></script>
 <script src="js/data-manager.js"></script>
 <script src="js/filter.js"></script>
 <script src="js/charts.js"></script>
 <script src="js/hiring-separation.js"></script>
+<script src="js/anomaly-cockpit.js"></script>
 <script src="js/app.js"></script>
 
 </body>
